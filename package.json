@@ -1,0 +1,11 @@
+{
+  "name": "studysprint",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StudySprint — a no-login, local-first smart study planner.",
+  "scripts": {
+    "test": "node --test",
+    "start": "python -m http.server 4173"
+  },
+  "license": "MIT"
+}
