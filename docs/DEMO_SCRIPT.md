@@ -1,10 +1,12 @@
 # StudySprint demo video — script, chapters and production notes
 
-**Watch:** [StudySprint — Smart Study Planner | IAIB 2026 Demo (2:38)](https://youtu.be/Kua98yAVqb4) — unlisted YouTube, anyone with the link can watch.
-**Local master:** [`docs/demo/studysprint-demo.mp4`](demo/studysprint-demo.mp4) (commit this file with the repo).
+**Watch (Google Drive):** [StudySprint — Smart Study Planner — IAIB 2026 Demo (2m38s).mp4](https://drive.google.com/file/d/1-cFNSl3yX7lpLazNGE4yqNu6trafx1Lr/view?usp=sharing) — stored in the owner's Google Drive with link sharing (*Anyone with the link → Viewer*); no Google sign-in is needed to watch or download. Direct download: <https://drive.google.com/uc?export=download&id=1-cFNSl3yX7lpLazNGE4yqNu6trafx1Lr>. Optional mirror (not the submission link): [unlisted YouTube](https://youtu.be/Kua98yAVqb4).
+
+**Local master:** [`docs/demo/studysprint-demo.mp4`](demo/studysprint-demo.mp4) (committed with the repo).
 
 | Property | Value |
 |---|---|
+| Hosting | Google Drive, link sharing **Anyone with the link → Viewer** (no sign-in required) · optional mirror: unlisted YouTube |
 | Length | **2:37.70** (157.70 s, under the 3:00 limit) |
 | Video | 1280×720, 30 fps constant frame rate, 4,731 frames, H.264 High, yuv420p, BT.709, ~1.26 Mbps + fast-start |
 | Audio | AAC-LC, 48 kHz stereo, ~166 kbps, **−16.1 LUFS** integrated, −1.2 dBTP true peak, LRA 3.9 LU; synthetic narration + the app's own timer chime, **no music** |
@@ -144,7 +146,7 @@ Bottom bar: *TRY IT NOW — FREE, NO LOGIN* `kalp12265.github.io/studysprint`; *
 - **edge-tts 7.4.2** — synthetic narration (`en-IN-NeerjaNeural`, +4 %). No human voice was cloned or recorded; no music or stock footage is used.
 - **FFmpeg 9.0.2** — timing, resampling, colour conversion, compositing, loudness normalisation, H.264/AAC encoding and muxing.
 - **Python 3.12 + Pillow + numpy** — title/outro/phone artwork frames, compositing and chime synthesis.
-- **OpenCode browse** — used in the owner's own signed-in Chrome to create the GitHub repository, enable GitHub Pages and upload this video to the owner's YouTube channel as **Unlisted**. No account credentials are stored in the repository.
+- **OpenCode browse** — used in the owner's own signed-in Chrome to create the GitHub repository, enable GitHub Pages, upload this video to the owner's **Google Drive** and set link sharing to *Anyone with the link → Viewer* (it was also uploaded to the owner's YouTube channel as an unlisted backup). No account credentials are stored in the repository.
 - **GitHub CLI (`gh`)** — created the Pages build configuration and checked workflow runs.
 
 ### Honesty notes (also stated in the video description)

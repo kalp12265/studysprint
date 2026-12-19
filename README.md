@@ -10,7 +10,7 @@ Everything is plain HTML, CSS and JavaScript. **No account, no backend, no cooki
 |---|---|
 | **Live app** | https://kalp12265.github.io/studysprint/ |
 | **Source code** | https://github.com/kalp12265/studysprint |
-| **Demo video (2:38)** | [Watch on unlisted YouTube](https://youtu.be/Kua98yAVqb4) · [`docs/demo/studysprint-demo.mp4`](docs/demo/studysprint-demo.mp4) · [script & chapters](docs/DEMO_SCRIPT.md) |
+| **Demo video (2:38)** | [Watch on Google Drive](https://drive.google.com/file/d/1-cFNSl3yX7lpLazNGE4yqNu6trafx1Lr/view?usp=sharing) (anyone with the link) · [`docs/demo/studysprint-demo.mp4`](docs/demo/studysprint-demo.mp4) · [script & chapters](docs/DEMO_SCRIPT.md) |
 | **Built by** | Kalp Jain · IAIB 2026 · deadline 19 December 2026, 11:59 PM IST |
 | **License** | MIT |
 
@@ -65,11 +65,13 @@ Requires Node.js 18+ (developed and verified on Node 24.22.3).
 
 ### Watch the 2:38 demo video
 
-[![StudySprint demo video title card](docs/demo/poster.jpg)](https://youtu.be/Kua98yAVqb4)
+[![StudySprint demo video title card](docs/demo/poster.jpg)](https://drive.google.com/file/d/1-cFNSl3yX7lpLazNGE4yqNu6trafx1Lr/view?usp=sharing)
 
-**▶ [StudySprint — Smart Study Planner | IAIB 2026 Demo (2:38)](https://youtu.be/Kua98yAVqb4)** — unlisted YouTube, anyone with the link can watch.
+**▶ [StudySprint — Smart Study Planner — IAIB 2026 Demo (2m38s).mp4](https://drive.google.com/file/d/1-cFNSl3yX7lpLazNGE4yqNu6trafx1Lr/view?usp=sharing)** — hosted on **Google Drive** with link sharing (*Anyone with the link → Viewer*). No Google sign-in is needed to watch or download.
 
-- **Local master:** [`docs/demo/studysprint-demo.mp4`](docs/demo/studysprint-demo.mp4) — 2:37.70, 1280×720, 30 fps, H.264 High + AAC-LC stereo, 28.2 MB, −16.1 LUFS.
+- **Google Drive (submission link):** <https://drive.google.com/file/d/1-cFNSl3yX7lpLazNGE4yqNu6trafx1Lr/view?usp=sharing> — verified signed-out in a fresh browser context: plays from 0:00 with the full 2:38 duration, and downloads as `video/mp4`.
+- **Direct download from Google Drive:** <https://drive.google.com/uc?export=download&id=1-cFNSl3yX7lpLazNGE4yqNu6trafx1Lr> (works without sign-in).
+- **Local master in this repo:** [`docs/demo/studysprint-demo.mp4`](docs/demo/studysprint-demo.mp4) — 2:37.70, 1280×720, 30 fps, H.264 High + AAC-LC stereo, 28.2 MB, −16.1 LUFS.
 - **Voice-over script, chapter timestamps, storyboard, honesty notes and production/tool disclosure:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 - Narrated with a synthetic voice (edge-tts `en-IN-NeerjaNeural`) and the app's own timer chime; no music. All sample data shown is fictional. The only fast-forwarded interaction is the focus timer at 1:40, labelled **“Timer fast-forwarded for this demo”** on screen; every other click, scroll, save, edit, delete, undo, filter, export and clear is the real app responding in real time.
 
@@ -400,7 +402,7 @@ The brief asks for full disclosure of every tool, library, and AI help used. Her
 | Tool / resource | How it was used |
 |---|---|
 | **OpenCode** (agent harness) + **DeepSeek V4.1 Flash** (AI coding model, via OpenCode) | AI assistant used for planning, writing and refactoring the HTML/CSS/JS, unit tests, documentation, demo script, and debugging. All code was reviewed and verified by automated tests described above. |
-| **OpenCode browse** | Used in the owner's own signed-in Chrome (after the owner connected it) to create the public GitHub repository, enable GitHub Pages, and upload the demo video to the owner's YouTube channel as **Unlisted**. Not part of the app; no credentials are stored in the repository. |
+| **OpenCode browse** | Used in the owner's own signed-in Chrome (after the owner connected it) to create the public GitHub repository, enable GitHub Pages, upload the demo video to the owner's **Google Drive** and set its link sharing to *Anyone with the link → Viewer*. The same video was also uploaded to YouTube as an unlisted backup. Not part of the app; no credentials are stored in the repository. |
 | **GitHub CLI (`gh`)** | Enabled the GitHub Pages workflow build type and checked workflow runs/results. Not part of the app. |
 | **Vanilla HTML5, CSS3, JavaScript (ES2017+)** | The entire runtime. No frameworks, no build tools, no bundler. |
 | **Web platform APIs** | `localStorage`, `<dialog>`, Web Audio API (optional timer chime), Blob/URL (JSON export download), `Intl`/`toLocaleString` only via built-in methods, CSS custom properties, `prefers-reduced-motion`. |
@@ -410,7 +412,8 @@ The brief asks for full disclosure of every tool, library, and AI help used. Her
 | **FFmpeg 9.0.2 + edge-tts 7.4.2** | Used outside the app to produce the demo video: synthetic narration (`en-IN-NeerjaNeural`, +4 % rate — no human voice recorded or cloned), timing/trimming/resampling, colour conversion, loudness normalisation (EBU R128 `loudnorm` + limiter), H.264/AAC encoding and muxing. No music or stock footage is used. |
 | **Pillow + numpy (Python)** | Used outside the app for the video's title/outro/phone artwork frames, phone-frame compositing, synthesising the app's own timer chime into the soundtrack, and audio level QA. |
 | **GitHub** | Public source repository and GitHub Pages static hosting. |
-| **YouTube (unlisted)** | Hosts the 2:38 demo video for the submission link. |
+| **Google Drive** | Hosts the 2:38 demo video for the submission link (*Anyone with the link → Viewer*; no sign-in needed to watch or download). |
+| **YouTube (unlisted)** | Optional mirror of the same demo video; not the submission link. |
 | **Sample data** | All names, sessions, confidence scores and the exam are fictional and generated relative to the current date. No real student data was used. |
 
 **What is NOT used:** no runtime AI/LLM API, no backend, no database, no authentication provider, no analytics (Google Analytics, Plausible, etc.), no cookies, no advertising pixels, no external CDN scripts/styles/fonts, no tracking libraries, no music or stock footage in the video. Today’s Focus is explicitly rule-based and labelled as such; “AI coach” appears only as a future Pro roadmap item.
@@ -511,9 +514,9 @@ Any static host works (Netlify, Cloudflare Pages, Vercel, Surge). Publish the re
 - [x] All tools/AI/libraries disclosed (including the demo video tools); no secrets in the public repo
 - [x] Public GitHub repository with code, README, tests, screenshots, demo script and video master
 - [x] Live link <https://kalp12265.github.io/studysprint/> deployed from `main` via GitHub Actions and verified in a fresh incognito-style browser context and on a 390px phone viewport — keep Pages enabled until 27 December 2026
-- [x] 2–3 minute demo video (2:37.70) uploaded to unlisted YouTube: <https://youtu.be/Kua98yAVqb4> · master in `docs/demo/studysprint-demo.mp4` · script in `docs/DEMO_SCRIPT.md`
+- [x] 2–3 minute demo video (2:37.70) uploaded to **Google Drive** with link access (signed-out playback verified): <https://drive.google.com/file/d/1-cFNSl3yX7lpLazNGE4yqNu6trafx1Lr/view?usp=sharing> · master in `docs/demo/studysprint-demo.mp4` · script in `docs/DEMO_SCRIPT.md`
 
-For the submission form use **repository:** <https://github.com/kalp12265/studysprint> · **live app:** <https://kalp12265.github.io/studysprint/> · **demo video:** <https://youtu.be/Kua98yAVqb4>.
+For the submission form use **repository:** <https://github.com/kalp12265/studysprint> · **live app:** <https://kalp12265.github.io/studysprint/> · **demo video (Google Drive):** <https://drive.google.com/file/d/1-cFNSl3yX7lpLazNGE4yqNu6trafx1Lr/view?usp=sharing>.
 
 ---
 
