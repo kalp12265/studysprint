@@ -10,7 +10,7 @@ Everything is plain HTML, CSS and JavaScript. **No account, no backend, no cooki
 |---|---|
 | **Live app** | https://kalp12265.github.io/studysprint/ |
 | **Source code** | https://github.com/kalp12265/studysprint |
-| **Demo video (2–3 min)** | [`docs/demo/studysprint-demo.mp4`](docs/demo/studysprint-demo.mp4) · upload target: unlisted YouTube / Drive link |
+| **Demo video (2:38)** | [Watch on unlisted YouTube](https://youtu.be/Kua98yAVqb4) · [`docs/demo/studysprint-demo.mp4`](docs/demo/studysprint-demo.mp4) · [script & chapters](docs/DEMO_SCRIPT.md) |
 | **Built by** | Kalp Jain · IAIB 2026 · deadline 19 December 2026, 11:59 PM IST |
 | **License** | MIT |
 
@@ -62,6 +62,27 @@ npm test             # node --test → 44 unit tests, zero dependencies
 ```
 
 Requires Node.js 18+ (developed and verified on Node 24.22.3).
+
+### Watch the 2:38 demo video
+
+[![StudySprint demo video title card](docs/demo/poster.jpg)](https://youtu.be/Kua98yAVqb4)
+
+**▶ [StudySprint — Smart Study Planner | IAIB 2026 Demo (2:38)](https://youtu.be/Kua98yAVqb4)** — unlisted YouTube, anyone with the link can watch.
+
+- **Local master:** [`docs/demo/studysprint-demo.mp4`](docs/demo/studysprint-demo.mp4) — 2:37.70, 1280×720, 30 fps, H.264 High + AAC-LC stereo, 28.2 MB, −16.1 LUFS.
+- **Voice-over script, chapter timestamps, storyboard, honesty notes and production/tool disclosure:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
+- Narrated with a synthetic voice (edge-tts `en-IN-NeerjaNeural`) and the app's own timer chime; no music. All sample data shown is fictional. The only fast-forwarded interaction is the focus timer at 1:40, labelled **“Timer fast-forwarded for this demo”** on screen; every other click, scroll, save, edit, delete, undo, filter, export and clear is the real app responding in real time.
+
+| Time | Chapter |
+|---|---|
+| 0:00 | Title — Know where your study time went |
+| 0:13 | Dashboard, weekly goal, subject chart, smart alerts, Today's Focus |
+| 0:42 | Log Science from the alert — alerts, totals and chart recalculate instantly |
+| 1:08 | History — edit in place, delete confirmation, Undo, subject / date-range filters |
+| 1:25 | Weekly goal — 3 h target met (100%), then 4 h target shows the 87% gap |
+| 1:40 | Focus timer from Today's Focus (log-on-complete) + Revision Radar |
+| 1:59 | On a 390 px phone — bottom sheet, stacked cards, export JSON, clear & start fresh |
+| 2:17 | Outro — free local core today; Pro sync + AI coach and opt-in institution tier on the roadmap |
 
 ---
 
@@ -288,12 +309,16 @@ Editing a session excludes that session's old minutes from the daily cap before 
 │   └── fonts/                  # Bricolage Grotesque + DM Sans woff2 subsets + OFL licences
 ├── tests/
 │   ├── logic.test.js           # 34 unit tests
-│   └── store.test.js           # 10 unit tests
+│   ├── store.test.js           # 10 unit tests
+│   └── e2e_browser.py          # 13-scenario Playwright end-to-end suite (local or live URL)
 ├── scripts/
 │   └── capture_screenshots.py  # reproducible Playwright screenshot script
 ├── docs/
 │   ├── screenshots/            # desktop + mobile captures from the running app
-│   └── demo/                   # demo video (see docs/DEMO_SCRIPT.md)
+│   ├── demo/
+│   │   ├── studysprint-demo.mp4  # final 2:37.70 demo video (1280x720, 30 fps, narrated)
+│   │   └── poster.jpg            # video poster frame used above
+│   └── DEMO_SCRIPT.md          # voice-over script, chapters, storyboard, video tools disclosure
 ├── .github/workflows/
 │   ├── tests.yml               # npm test on push / PR
 │   └── pages.yml               # test + deploy static site to GitHub Pages
@@ -324,9 +349,20 @@ npm test
 
 `tests/store.test.js` (10 tests) covers sample state (11 sessions, 3h in window, Science day −3, exam today + 12, all dates relative to today), empty state, loading first run vs saved state, normalising dirty/corrupt payloads (invalid sessions dropped, unknown goal defaulted, IDs deduplicated), blocked storage fallbacks, `saveState` success/failure, and export payload shape.
 
-### Browser QA — performed locally with Playwright + Chrome
+### Browser E2E — 13 scenarios passing locally and on the live URL
 
-A 13-scenario end-to-end script was run against `http://127.0.0.1:4173/`; all scenarios passed with no console or page errors:
+`tests/e2e_browser.py` is the committed end-to-end suite (Python + Playwright driving Chrome). It passed **13/13 scenarios** against the live GitHub Pages app on 19 Dec 2026, as well as against the local server, with no console or page errors:
+
+```powershell
+pip install playwright        # one-time dev dependency; uses your installed Google Chrome
+npm start                     # optional local server at http://127.0.0.1:4173/
+python tests/e2e_browser.py   # defaults to http://127.0.0.1:4173/
+# or point it at the live site:
+$env:STUDYSPRINT_URL = "https://kalp12265.github.io/studysprint/"
+python tests/e2e_browser.py
+```
+
+The suite uses a fresh, empty browser context per scenario (no stored data, no cookies — the automated equivalent of an incognito window) and covers:
 
 1. Initial sample dashboard: both required alert titles, third confidence alert, supporting “3 days ago” text, 11 rows, chart with 4 bars, radar with 3 entries, exam in 12 days, sample state persisted.
 2. Alert action → add form pre-filled with Science/today → blank submit shows required errors → valid 20 min @ confidence 2 → Science alert swaps to “fresh”, shortfall becomes “6 hours 40 minutes”, chart and total update, demo flag cleared; **reload persists** everything.
@@ -342,7 +378,7 @@ A 13-scenario end-to-end script was run against `http://127.0.0.1:4173/`; all sc
 12. Load sample restores 11 rows, sample pill, both required alerts, 30% goal, exam, and resets filters. Clear everything produces all empty states (0 sessions, 0%, “You’re 10 hours short…”, empty chart/focus/radar/exam, 0 streak). First log from empty history gives 10% progress, 1h total chart, and a one-subject radar.
 13. Storage-blocked contexts: `localStorage` getter throws (in-memory mode, add works for the tab, toast says “this tab only”, reload loses it); `setItem` throws (sample shown, “Not saved”); corrupt stored JSON recovers with sample data and a warning notice.
 
-Layout checks at **320, 360, 390, 768, 1024, and 1440px** confirmed `scrollWidth === innerWidth` (no horizontal overflow) and the mobile add dialog stays inside the viewport with internal scrolling. The **live GitHub Pages URL** is additionally verified in a fresh incognito browser context and on a 390px phone viewport.
+Layout checks at **320, 360, 390, 768, 1024, and 1440px** confirmed `scrollWidth === innerWidth` (no horizontal overflow) and the mobile add dialog stays inside the viewport with internal scrolling. The **live GitHub Pages URL** is verified in a fresh incognito-style browser context on a 390px phone viewport and on desktop.
 
 ### Reproduce the screenshots
 
@@ -353,6 +389,8 @@ npm start
 python scripts/capture_screenshots.py   # requires: pip install playwright
 ```
 
+The 12 images in `docs/screenshots/` were produced this way on 19 Dec 2026.
+
 ---
 
 ## Tools, libraries and AI disclosure
@@ -362,17 +400,22 @@ The brief asks for full disclosure of every tool, library, and AI help used. Her
 | Tool / resource | How it was used |
 |---|---|
 | **OpenCode** (agent harness) + **DeepSeek V4.1 Flash** (AI coding model, via OpenCode) | AI assistant used for planning, writing and refactoring the HTML/CSS/JS, unit tests, documentation, demo script, and debugging. All code was reviewed and verified by automated tests described above. |
-| **OpenCode browse** | Used during the final session to open GitHub in the owner's real Chrome (after the owner connected it) to create the public repository and enable GitHub Pages. Not part of the app. |
+| **OpenCode browse** | Used in the owner's own signed-in Chrome (after the owner connected it) to create the public GitHub repository, enable GitHub Pages, and upload the demo video to the owner's YouTube channel as **Unlisted**. Not part of the app; no credentials are stored in the repository. |
+| **GitHub CLI (`gh`)** | Enabled the GitHub Pages workflow build type and checked workflow runs/results. Not part of the app. |
 | **Vanilla HTML5, CSS3, JavaScript (ES2017+)** | The entire runtime. No frameworks, no build tools, no bundler. |
 | **Web platform APIs** | `localStorage`, `<dialog>`, Web Audio API (optional timer chime), Blob/URL (JSON export download), `Intl`/`toLocaleString` only via built-in methods, CSS custom properties, `prefers-reduced-motion`. |
 | **Bricolage Grotesque** and **DM Sans** | Bundled locally as woff2 subsets. Both are licensed under the **SIL Open Font License 1.1**; license texts are in `assets/fonts/BricolageGrotesque-OFL.txt` and `assets/fonts/DMSans-OFL.txt`. |
 | **Node.js 24** built-in test runner (`node --test`) | Runs the 44 unit tests. Node.js is a dev tool only; not required to use the app. |
-| **Python 3.12 + Playwright + Google Chrome** | Local end-to-end QA, responsive overflow checks, and `scripts/capture_screenshots.py`. Dev/QA tools only; not required to use the app. |
-| **FFmpeg** + **edge-tts** (text-to-speech) | Used outside the app to assemble the 2–3 minute demo video with synthetic narration and background footage. See `docs/DEMO_SCRIPT.md`. |
+| **Python 3.12 + Playwright + Google Chrome** | Dev/QA tools only; not required to use the app. Used for: the committed end-to-end suite (`tests/e2e_browser.py`, local and live), responsive overflow checks, `scripts/capture_screenshots.py`, and screen-recording the real app in headless/headed Chrome for the demo video. |
+| **FFmpeg 9.0.2 + edge-tts 7.4.2** | Used outside the app to produce the demo video: synthetic narration (`en-IN-NeerjaNeural`, +4 % rate — no human voice recorded or cloned), timing/trimming/resampling, colour conversion, loudness normalisation (EBU R128 `loudnorm` + limiter), H.264/AAC encoding and muxing. No music or stock footage is used. |
+| **Pillow + numpy (Python)** | Used outside the app for the video's title/outro/phone artwork frames, phone-frame compositing, synthesising the app's own timer chime into the soundtrack, and audio level QA. |
 | **GitHub** | Public source repository and GitHub Pages static hosting. |
+| **YouTube (unlisted)** | Hosts the 2:38 demo video for the submission link. |
 | **Sample data** | All names, sessions, confidence scores and the exam are fictional and generated relative to the current date. No real student data was used. |
 
-**What is NOT used:** no runtime AI/LLM API, no backend, no database, no authentication provider, no analytics (Google Analytics, Plausible, etc.), no cookies, no advertising pixels, no external CDN scripts/styles/fonts, no tracking libraries. Today’s Focus is explicitly rule-based and labelled as such.
+**What is NOT used:** no runtime AI/LLM API, no backend, no database, no authentication provider, no analytics (Google Analytics, Plausible, etc.), no cookies, no advertising pixels, no external CDN scripts/styles/fonts, no tracking libraries, no music or stock footage in the video. Today’s Focus is explicitly rule-based and labelled as such; “AI coach” appears only as a future Pro roadmap item.
+
+**Video production helpers:** the scene-recording and assembly scripts for the demo video were authoring-time helpers kept outside the repository (they embedded machine-specific temporary paths). Their pipeline, timing, tools and narration are documented in full in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
 **Secrets:** the public repository contains no API keys, tokens, or credentials. No `.env` file is used or committed.
 
@@ -443,7 +486,9 @@ The app is a static site at the repository root. The repository includes:
 - `.github/workflows/tests.yml` — runs `npm test` on every push and pull request.
 - `.github/workflows/pages.yml` — runs tests, uploads the repository root as a Pages artifact, and deploys it to GitHub Pages on every push to `main`.
 
-**One-time GitHub Pages setting:** in the repository, open **Settings → Pages** and set **Source** to **GitHub Actions** (or run `gh api -X POST repos/kalp12265/studysprint/pages -f build_type=workflow`). After the workflow completes, the app is live at <https://kalp12265.github.io/studysprint/>.
+**GitHub Pages is already enabled for this repository** with **Source → GitHub Actions** (`gh api -X POST repos/kalp12265/studysprint/pages -f build_type=workflow`), and both workflows have passed on `main`. Every push to `main` re-runs the tests, re-uploads the repository root as the Pages artifact and redeploys <https://kalp12265.github.io/studysprint/>. The site is kept live until **27 December 2026**.
+
+To enable Pages on a fork: open **Settings → Pages** and set **Source** to **GitHub Actions** (or run `gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`), then push to `main`.
 
 If you prefer branch-based deploys instead, set **Source → Deploy from a branch → `main` / `/ (root)`** and delete `pages.yml`; no build step is required either way.
 
@@ -463,12 +508,12 @@ Any static host works (Netlify, Cloudflare Pages, Vercel, Surge). Publish the re
 - [x] Science alert clears/changes when recent Science is logged; shortfall recomputed from the rolling week
 - [x] Works on laptop and small phone (320px–1440px tested); no login/backend; browser persistence; fictional sample data only
 - [x] Bonus extras: Today’s Focus (rule-based coach), 7-day strip + streak, exam countdown, focus timer with log-on-complete, Revision Radar, export JSON, undo delete
-- [x] All tools/AI/libraries disclosed; no secrets in the public repo
-- [x] Public GitHub repository with code, README, tests, screenshots
-- [ ] Live link verified in incognito + kept live until 27 December 2026
-- [ ] 2–3 minute demo video uploaded to unlisted YouTube or Drive and linked in the submission form
+- [x] All tools/AI/libraries disclosed (including the demo video tools); no secrets in the public repo
+- [x] Public GitHub repository with code, README, tests, screenshots, demo script and video master
+- [x] Live link <https://kalp12265.github.io/studysprint/> deployed from `main` via GitHub Actions and verified in a fresh incognito-style browser context and on a 390px phone viewport — keep Pages enabled until 27 December 2026
+- [x] 2–3 minute demo video (2:37.70) uploaded to unlisted YouTube: <https://youtu.be/Kua98yAVqb4> · master in `docs/demo/studysprint-demo.mp4` · script in `docs/DEMO_SCRIPT.md`
 
-The last two lines are completed at submission time using the repository URL and the demo video file in `docs/demo/`.
+For the submission form use **repository:** <https://github.com/kalp12265/studysprint> · **live app:** <https://kalp12265.github.io/studysprint/> · **demo video:** <https://youtu.be/Kua98yAVqb4>.
 
 ---
 
