@@ -29,7 +29,7 @@ Everything is plain HTML, CSS and JavaScript. **No account, no backend, no cooki
 - **Zero-friction and privacy-first.** Open the link or the file — the planner is ready. No sign-up wall, no email, no server holding your study history.
 - **Alerts that behave like a coach, not a notification spammer.** Every alert is derived from the log and disappears or changes the moment the underlying fact changes. Log Science today and the Science alert becomes a positive “Science is fresh” message instead of silently vanishing.
 - **Honest about intelligence.** “Today’s Focus” is labelled **Rule-based coach** everywhere in the UI. It explains its arithmetic (remaining gap ÷ 7, weakest subject, confidence, days since last studied). There is no fake AI in the product.
-- **Warm editorial design, not a spreadsheet.** Bricolage Grotesque headlines, DM Sans body text, a paper-toned canvas, coral/teal/sun accents, a compact **fullscreen toggle** at the top-left of the header, and a layout engineered mobile-first for a 320px phone through to a 1440px laptop.
+- **Warm editorial design, not a spreadsheet.** Bricolage Grotesque headlines, DM Sans body text, a paper-toned canvas, coral/teal/sun accents, a compact **fullscreen toggle** at the top-right of the header, just after *Log session*, and a layout engineered mobile-first for a 320px phone through to a 1440px laptop.
 - **Thoughtful edge cases.** Whole-minute validation, a 24-hour daily cap across sessions, storage-blocked and corrupt-data recovery, Undo after delete, unsaved-state pill, day-rollover handling at midnight, `prefers-reduced-motion` support, and escaped user content.
 
 ---
@@ -90,7 +90,7 @@ Requires Node.js 18+ (developed and verified on Node 24.22.3).
 
 ## Feature tour
 
-- **Fullscreen toggle:** a compact icon button at the top-left of the header enters native fullscreen (Fullscreen API) and exits it again. Its icon, tooltip, `aria-label` and `aria-pressed` state stay in sync with the browser, including when fullscreen is exited with Esc; unsupported or blocked requests show an explanatory toast instead of failing silently.
+- **Fullscreen toggle:** a borderless icon button at the top-right of the header, just after *Log session*, uses slanted diagonal arrows to enter native fullscreen (Fullscreen API) and switches them inward to exit it again. Its icon, tooltip, `aria-label` and `aria-pressed` state stay in sync with the browser, including when fullscreen is exited with Esc; unsupported or blocked requests show an explanatory toast instead of failing silently.
 
 ### 1. Log a study session
 
@@ -380,7 +380,7 @@ The suite uses a fresh, empty browser context per scenario (no stored data, no c
 10. XSS: subject `<img src=x onerror=…>` is rendered as text, no image is injected, no script runs.
 11. Export: triggers download `studysprint-backup-YYYY-MM-DD.json` with correct metadata and 14 sessions, updates dialog status.
 12. Load sample restores 11 rows, sample pill, both required alerts, 30% goal, exam, and resets filters. Clear everything produces all empty states (0 sessions, 0%, “You’re 10 hours short…”, empty chart/focus/radar/exam, 0 streak). First log from empty history gives 10% progress, 1h total chart, and a one-subject radar.
-13. Fullscreen toggle: top-left button visible with initial “Enter fullscreen” label; click enters native fullscreen, swaps the icon, label and `aria-pressed`; clicking again exits and restores the initial state.
+13. Fullscreen toggle: top-right button follows *Log session*, aligned beside it; initial "Enter fullscreen" label; click enters native fullscreen, swaps to the inward slanted arrows, label and `aria-pressed`; clicking again exits and restores the initial state.
 14. Storage-blocked contexts: `localStorage` getter throws (in-memory mode, add works for the tab, toast says “this tab only”, reload loses it); `setItem` throws (sample shown, “Not saved”); corrupt stored JSON recovers with sample data and a warning notice.
 
 Layout checks at **320, 360, 390, 768, 1024, and 1440px** confirmed `scrollWidth === innerWidth` (no horizontal overflow) and the mobile add dialog stays inside the viewport with internal scrolling. The **live GitHub Pages URL** is verified in a fresh incognito-style browser context on a 390px phone viewport and on desktop.
