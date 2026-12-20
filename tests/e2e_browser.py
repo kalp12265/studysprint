@@ -59,6 +59,11 @@ def choose_confidence(page, n):
 
 
 def fill_session(page, subject=None, minutes=None, confidence=None, date_value=None):
+    # Let the dialog/sheet entry animation settle before typing; on mobile the moving
+    # sheet can otherwise cause Playwright's fill to land in the previously focused field.
+    page.wait_for_function(
+        "() => { const d = document.getElementById('sessionDialog'); return !d || d.getAnimations().every(a => a.playState === 'finished'); }"
+    )
     if date_value is not None:
         page.locator("#sessionDate").fill(date_value)
     if subject is not None:
