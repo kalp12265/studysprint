@@ -91,6 +91,49 @@
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  function isFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function updateFullscreenButton() {
+    var button = byId('fullscreenBtn');
+    if (!button) return;
+    var active = isFullscreen();
+    button.classList.toggle('is-fullscreen', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    var label = active ? 'Exit fullscreen' : 'Enter fullscreen';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  }
+
+  function toggleFullscreen() {
+    var root = document.documentElement;
+    var active = isFullscreen();
+    var exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+    var enter = root.requestFullscreen || root.webkitRequestFullscreen || root.webkitRequestFullScreen;
+    var action = active ? exit : enter;
+    if (!action) {
+      showToast('Fullscreen is not available in this browser.');
+      return;
+    }
+    var result;
+    try {
+      result = action.call(active ? document : root);
+    } catch (error) {
+      showToast('Fullscreen could not start in this browser.');
+      updateFullscreenButton();
+      return;
+    }
+    if (result && typeof result.then === 'function') {
+      result.then(updateFullscreenButton, function () {
+        showToast('Fullscreen was blocked by your browser.');
+        updateFullscreenButton();
+      });
+    } else {
+      updateFullscreenButton();
+    }
+  }
+
   /* ------------------------------------------------------------------ */
   /* App state                                                           */
   /* ------------------------------------------------------------------ */
@@ -1820,6 +1863,11 @@
     document.addEventListener('click', handleDocumentClick);
     byId('dataBtn').addEventListener('click', openDataDialog);
 
+    var fullscreenBtn = byId('fullscreenBtn');
+    if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+
     // History filters
     var filterSearch = byId('filterSearch');
     var filterSubject = byId('filterSubject');
@@ -1980,6 +2028,7 @@
     if (storageNoticeText) showStorageNotice(storageNoticeText);
     setupDialogs();
     bindEvents();
+    updateFullscreenButton();
     syncFilterInputs();
     renderAll();
   }

@@ -1,5 +1,5 @@
 """
-StudySprint end-to-end browser checks (13 scenarios, desktop + mobile + storage failure modes).
+StudySprint end-to-end browser checks (14 scenarios, desktop + mobile + fullscreen + storage failure modes).
 
 These are the checks that were run locally against the app and then against the live GitHub Pages
 URL. They are kept in the repository for transparency; they are NOT part of `npm test` because they
@@ -556,11 +556,30 @@ with sync_playwright() as p:
     check("Science" in radar_text and "Not logged yet" in radar_text, radar_text)
     check(page.locator("#radarMount .radar-item").count() == 1, "radar flags Science only")
     print("   PASS")
+
+    # ---------------------------------------------------------------- fullscreen
+    print("13. Fullscreen toggle")
+    fullscreen_btn = page.locator("#fullscreenBtn")
+    check(fullscreen_btn.is_visible(), "fullscreen button visible")
+    check(fullscreen_btn.get_attribute("aria-label") == "Enter fullscreen", "fullscreen initial label")
+    check(fullscreen_btn.get_attribute("aria-pressed") == "false", "fullscreen initial pressed")
+    fullscreen_btn.click()
+    page.wait_for_function("() => document.fullscreenElement === document.documentElement")
+    check(fullscreen_btn.get_attribute("aria-label") == "Exit fullscreen", "fullscreen exit label")
+    check(fullscreen_btn.get_attribute("aria-pressed") == "true", "fullscreen pressed true")
+    check(page.locator("#fullscreenBtn .fullscreen-icon-exit").is_visible(), "fullscreen exit icon")
+    check(not page.locator("#fullscreenBtn .fullscreen-icon-enter").is_visible(), "fullscreen enter icon hidden")
+    fullscreen_btn.click()
+    page.wait_for_function("() => !document.fullscreenElement")
+    check(fullscreen_btn.get_attribute("aria-label") == "Enter fullscreen", "fullscreen restored label")
+    check(fullscreen_btn.get_attribute("aria-pressed") == "false", "fullscreen restored pressed")
+    print("   PASS")
+
     check(not errors, f"console errors: {errors}")
     print("ALL CORE E2E PASSED")
 
     # ---------------------------------------------------------------- storage blocked contexts
-    print("13. Storage-blocked fallback (incognito-like failures)")
+    print("14. Storage-blocked fallback (incognito-like failures)")
     blocked_ctx = browser.new_context(viewport={"width": 390, "height": 844})
     blocked_ctx.add_init_script("""
       Object.defineProperty(window, 'localStorage', {

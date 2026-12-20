@@ -19,17 +19,27 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="#top" aria-label="StudySprint home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
-            <rect width="36" height="36" rx="11" fill="#132b25"/>
-            <path d="M9.5 11.5c5.2 3 11.9 2.2 17-2.3" stroke="#f4be3f" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M9.5 18.2c5.2 3 11.9 2.2 17-2.3" stroke="#ef6a52" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M9.5 24.9c5.2 3 11.9 2.2 17-2.3" stroke="#55c7ad" stroke-width="3.2" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <span class="brand-word">Study<span>Sprint</span></span>
-      </a>
+      <div class="header-start">
+        <button class="icon-btn fullscreen-btn" id="fullscreenBtn" type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen">
+          <span class="fullscreen-icon fullscreen-icon-enter" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+          </span>
+          <span class="fullscreen-icon fullscreen-icon-exit" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg>
+          </span>
+        </button>
+        <a class="brand" href="#top" aria-label="StudySprint home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+              <rect width="36" height="36" rx="11" fill="#132b25"/>
+              <path d="M9.5 11.5c5.2 3 11.9 2.2 17-2.3" stroke="#f4be3f" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M9.5 18.2c5.2 3 11.9 2.2 17-2.3" stroke="#ef6a52" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M9.5 24.9c5.2 3 11.9 2.2 17-2.3" stroke="#55c7ad" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-word">Study<span>Sprint</span></span>
+        </a>
+      </div>
 
       <div class="header-actions">
         <span class="privacy-pill" title="No account. No server. Your data stays in this browser.">
