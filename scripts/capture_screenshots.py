@@ -28,6 +28,19 @@ def wait_toast_gone(page):
     page.wait_for_function("() => document.getElementById('toast').hidden", timeout=10000)
 
 
+def go(page, route):
+    page.locator(f'.view-tab[data-route="{route}"]').click()
+    page.wait_for_function(
+        """(r) => {
+          const v = document.querySelector('[data-view="' + r + '"]');
+          const t = document.querySelector('.view-tab[data-route="' + r + '"]');
+          return v && !v.hidden && t && t.getAttribute('aria-current') === 'page' && location.hash === '#/' + r;
+        }""",
+        arg=route,
+    )
+    page.wait_for_timeout(200)
+
+
 def choose_confidence(page, n):
     page.locator("#sessionForm .confidence-option").nth(n - 1).click()
 
@@ -58,16 +71,26 @@ def capture_desktop(browser):
     page.wait_for_timeout(250)
     page.screenshot(path=str(OUT / "desktop-dashboard-science-logged.png"))
 
-    # Finish the filter demo: Last 7 days + search "sci" in the history log.
+    # The Study log page: unfiltered capture, then Last 7 days + search "sci".
     wait_toast_gone(page)
+    go(page, "log")
+    page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(150)
+    page.screenshot(path=str(OUT / "desktop-study-log.png"), full_page=True)
     page.locator("#last7Btn").click()
     page.locator("#filterSearch").fill("sci")
-    page.locator("#historyCard").scroll_into_view_if_needed()
     page.wait_for_timeout(300)
+    # Keep the sticky header from covering the top of the card in an element screenshot.
+    freeze = page.add_style_tag(content=".site-header { position: static !important; }")
     page.locator("#historyCard").screenshot(path=str(OUT / "desktop-history-filters.png"))
+    freeze.evaluate("el => el.remove()")
     page.locator("#clearFiltersBtn").click()
 
-    # Focus timer in its completed state.
+    # Sprint page: focus timer in its completed state.
+    go(page, "sprint")
+    page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(150)
+    page.screenshot(path=str(OUT / "desktop-sprint.png"), full_page=True)
     page.evaluate("window.__realDateNow = Date.now.bind(Date);")
     page.locator('#timerMount [data-action="timer-toggle"]').click()
     page.evaluate("window.__jump = 27 * 60 * 1000; Date.now = () => window.__realDateNow() + window.__jump;")
@@ -82,6 +105,7 @@ def capture_desktop(browser):
     page.locator('#timerMount [data-action="timer-reset"]').click()
 
     # Privacy / data dialog.
+    go(page, "overview")
     page.evaluate("window.scrollTo(0, 0)")
     page.locator("#dataBtn").click()
     page.locator("#dataDialog[open]").wait_for()
@@ -125,8 +149,19 @@ def capture_mobile(browser):
     page.locator("#alertsMount").evaluate("el => el.scrollIntoView({ block: 'center' })")
     page.wait_for_timeout(300)
     page.screenshot(path=str(OUT / "mobile-dashboard-science-logged.png"))
-    page.evaluate("window.scrollTo(0, 0)")
 
+    go(page, "sprint")
+    page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(200)
+    page.screenshot(path=str(OUT / "mobile-sprint.png"))
+
+    go(page, "log")
+    page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(200)
+    page.screenshot(path=str(OUT / "mobile-study-log.png"))
+
+    go(page, "overview")
+    page.evaluate("window.scrollTo(0, 0)")
     page.locator("#dataBtn").click()
     page.locator("#dataDialog[open]").wait_for()
     page.wait_for_timeout(350)

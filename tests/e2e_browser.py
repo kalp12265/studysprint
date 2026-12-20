@@ -1,5 +1,6 @@
 """
-StudySprint end-to-end browser checks (14 scenarios, desktop + mobile + fullscreen + storage failure modes).
+StudySprint end-to-end browser checks (15 scenarios: pages/routing, desktop, mobile,
+fullscreen, and storage failure modes).
 
 These are the checks that were run locally against the app and then against the live GitHub Pages
 URL. They are kept in the repository for transparency; they are NOT part of `npm test` because they
@@ -54,6 +55,18 @@ def open_add(page):
     page.locator("#sessionDialog[open]").wait_for()
 
 
+def go(page, route):
+    page.locator(f'.view-tab[data-route="{route}"]').click()
+    page.wait_for_function(
+        """(r) => {
+          const v = document.querySelector('[data-view="' + r + '"]');
+          const t = document.querySelector('.view-tab[data-route="' + r + '"]');
+          return v && !v.hidden && t && t.getAttribute('aria-current') === 'page' && location.hash === '#/' + r;
+        }""",
+        arg=route,
+    )
+
+
 def choose_confidence(page, n):
     page.locator("#sessionForm .confidence-option").nth(n - 1).click()
 
@@ -105,6 +118,9 @@ with sync_playwright() as p:
     page.evaluate("document.fonts.ready")
     page.wait_for_timeout(500)
     print("1. Initial sample dashboard")
+    check(page.evaluate("location.hash") == "#/overview", "default hash overview")
+    check(page.locator("#view-overview").is_visible(), "overview page visible")
+    check(not page.locator("#view-sprint").is_visible() and not page.locator("#view-log").is_visible(), "other pages hidden")
     titles = alert_titles(page)
     check(titles[0] == "You haven’t studied Science for 3 days. Time to revise it!", titles[0])
     check(titles[1] == "You’re 7 hours short of this week’s target.", titles[1])
@@ -112,13 +128,16 @@ with sync_playwright() as p:
     check("Last Science session was 3 days ago — one session clears this." in text(page.locator("#alertsMount")), "supporting science days")
     check("minutes ago" not in text(page.locator("#alertsMount")), "science supporting should say days")
     check(text(page.locator("#dataPillLabel")) == "Sample data", "pill")
-    check(text(page.locator("#historyCount")) == "11 sessions", "count")
-    check(page.locator("#historyContent tbody tr").count() == 11, "rows 11")
     check("30%" in text(page.locator("#goalMount")), "goal 30")
     check(text(page.locator("#focusMount")).count("Give Science 60 minutes today.") == 1, "focus title")
     check(page.locator("#chartMount .bar-row").count() == 4, "chart rows 4")
+    go(page, "sprint")
     check(page.locator("#radarMount .radar-item").count() == 3, "radar 3")
     check("12" in text(page.locator("#rhythmMount .exam-days")), "exam 12")
+    go(page, "log")
+    check(text(page.locator("#historyCount")) == "11 sessions", "count")
+    check(page.locator("#historyContent tbody tr").count() == 11, "rows 11")
+    go(page, "overview")
     state_disk = saved_state(page)
     check(len(state_disk["sessions"]) == 11 and state_disk["meta"]["isDemo"] is True, "sample persisted")
     check(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "no horizontal overflow desktop")
@@ -163,6 +182,7 @@ with sync_playwright() as p:
 
     # edit session
     print("3. Edit session")
+    go(page, "log")
     row = row_by_text(page, "Science", "20 min").filter(has=page.locator(".date-main", has_text="Today")).first
     row.locator('[data-action="edit-session"]').click()
     page.locator("#sessionDialog[open]").wait_for()
@@ -184,6 +204,7 @@ with sync_playwright() as p:
 
     # delete + cancel + undo + delete
     print("4. Delete, cancel, undo, and alert return")
+    go(page, "log")
     row = row_by_text(page, "Science", "30 min").filter(has=page.locator(".date-main", has_text="Today")).first
     row.locator('[data-action="delete-session"]').click()
     page.locator("#confirmDialog[open]").wait_for()
@@ -217,6 +238,7 @@ with sync_playwright() as p:
 
     # ---------------------------------------------------------------- validation
     print("5. Form validation (date, subject, minutes, confidence, daily cap)")
+    go(page, "log")
     open_add(page)
     save_session(page)
     page.locator("#err-subject").wait_for(state="visible")
@@ -272,6 +294,7 @@ with sync_playwright() as p:
 
     # ---------------------------------------------------------------- goal
     print("6. Weekly goal validation and updates")
+    go(page, "overview")
     page.locator('#goalMount [data-action="edit-goal"]').click()
     page.locator("#goalDialog[open]").wait_for()
     check(page.locator("#goalHours").input_value() == "10", "goal prefilled")
@@ -317,6 +340,7 @@ with sync_playwright() as p:
 
     # ---------------------------------------------------------------- history filters
     print("7. History search, subject, date range, Last 7 days, invalid range")
+    go(page, "log")
     check(page.locator("#historyContent tbody tr").count() == 12, "12 rows before filters")
     page.locator("#filterSearch").fill("SCI")
     check(page.locator("#historyContent tbody tr").count() == 6, "search sci matches Science + Computer Science 6 rows")
@@ -356,6 +380,7 @@ with sync_playwright() as p:
 
     # ---------------------------------------------------------------- timer
     print("8. Focus timer: presets, pause/resume, reset, finish, log, focus integration")
+    go(page, "sprint")
     page.locator("#timerMount .timer-card").scroll_into_view_if_needed()
     check(page.locator("#timerMount .timer-card").get_attribute("class") == "card timer-card", "timer initial class")
     page.locator('#timerMount [data-action="timer-preset"][data-minutes="45"]').click()
@@ -402,7 +427,8 @@ with sync_playwright() as p:
     check(text(page.locator("#timerMount .timer-status")) == "Ready", "timer ready after log")
     # goal shortfall updated: 205 + 45 = 250 -> 4h10, remaining 350 min = 5h50
     check(alert_titles(page)[1] == "You’re 5 hours 50 minutes short of this week’s target.", alert_titles(page)[1])
-    # focus card log-it-instead prefill
+    # focus card log-it-instead prefill (Overview)
+    go(page, "overview")
     focus_btn = page.locator('#focusMount [data-action="log-focus"]')
     focus_mins = focus_btn.get_attribute("data-minutes")
     focus_subject = focus_btn.get_attribute("data-subject")
@@ -412,22 +438,27 @@ with sync_playwright() as p:
     check(page.locator("#sessionMinutes").input_value() == focus_mins, "log-focus prefilled minutes")
     page.locator('#sessionDialog [data-close-dialog]').first.click()
     wait_dialog_closed(page, "sessionDialog")
-    # start focus timer from Today's Focus
+    # start focus timer from Today's Focus: switches to the Sprint page automatically
     page.locator('#focusMount [data-action="start-timer"]').click()
-    page.wait_for_timeout(250)
+    page.wait_for_timeout(400)
+    check(page.evaluate("location.hash") == "#/sprint" and page.locator("#view-sprint").is_visible(), "focus start opens sprint page")
     check("is-running" in page.locator("#timerMount .timer-card").get_attribute("class"), "focus start timer running")
     check("Focus timer started:" in text(page.locator("#toastText")), text(page.locator("#toastText")))
     check(page.locator("#timerSubject").input_value() == focus_subject, "focus timer subject")
-    # blocking second start while running
+    check(page.evaluate("document.activeElement && document.activeElement.getAttribute('data-action') === 'timer-toggle'"), "focus start moves focus to timer control")
+    # blocking second start while running: from Overview again, it jumps back to the timer
+    go(page, "overview")
     page.locator('#focusMount [data-action="start-timer"]').click()
-    page.wait_for_timeout(150)
+    page.wait_for_timeout(250)
     check("already in progress" in text(page.locator("#toastText")), text(page.locator("#toastText")))
+    check(page.evaluate("location.hash") == "#/sprint" and page.locator("#view-sprint").is_visible(), "blocked start returns to sprint page")
     page.locator('#timerMount [data-action="timer-reset"]').click()
     check(text(page.locator("#timerMount .timer-status")) == "Ready", "timer reset after focus start")
     print("   PASS")
 
     # ---------------------------------------------------------------- exam
     print("9. Exam countdown add/edit/remove and validation")
+    go(page, "sprint")
     page.locator('#rhythmMount [data-action="edit-exam"]').first.click()
     page.locator("#examDialog[open]").wait_for()
     check(page.locator("#examName").input_value() == "Mid-term exams", "exam prefilled name")
@@ -477,6 +508,7 @@ with sync_playwright() as p:
     save_session(page)
     wait_dialog_closed(page, "sessionDialog")
     page.wait_for_timeout(250)
+    go(page, "overview")
     check(page.evaluate("window.__xss === undefined"), "xss not executed")
     check(page.locator("#dashboard img, #historyContent img, #filterSubject img").count() == 0, "no injected images")
     check(page.locator("#dashboard .focus-subject").count() == 1 and text(page.locator("#dashboard .focus-subject")) == xss, "xss subject shown as text in focus")
@@ -543,7 +575,8 @@ with sync_playwright() as p:
     check("No streak yet" in text(page.locator("#rhythmMount")), "empty streak")
     check(text(page.locator("#timerMount .timer-status")) == "Ready", "timer ready after clear")
     check(not errors, f"console errors: {errors}")
-    # first log from empty history CTA
+    # first log from empty history CTA (Study log page)
+    go(page, "log")
     page.locator("#historyContent [data-action='add']").click()
     page.locator("#sessionDialog[open]").wait_for()
     fill_session(page, subject="Maths", minutes=60, confidence=4)
@@ -589,8 +622,131 @@ with sync_playwright() as p:
     check(not errors, f"console errors: {errors}")
     print("ALL CORE E2E PASSED")
 
+    # ---------------------------------------------------------------- pages / routing
+    print("14. Page routing: tabs, URLs, deep links, back/forward, skip link, timer continuity")
+    rctx = browser.new_context(viewport={"width": 1440, "height": 1000})
+    r = rctx.new_page()
+    r_errors = []
+    r.on("console", lambda m: r_errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
+    r.on("pageerror", lambda e: r_errors.append(f"pageerror: {e}"))
+    r.goto(URL, wait_until="networkidle")
+    r.evaluate("document.fonts.ready")
+    r.wait_for_timeout(350)
+    check(r.evaluate("location.hash") == "#/overview", "default route canonical hash")
+    check(r.locator("#view-overview").is_visible() and not r.locator("#view-sprint").is_visible() and not r.locator("#view-log").is_visible(), "default overview only")
+    check(r.locator('.view-tab[data-route="overview"]').get_attribute("aria-current") == "page", "overview tab current")
+    check(r.title() == "StudySprint — Smart Study Planner", "overview title")
+
+    # tab click switches page, URL, title, current state, announcer
+    r.locator('.view-tab[data-route="sprint"]').click()
+    r.wait_for_timeout(150)
+    check(r.evaluate("location.hash") == "#/sprint", "sprint hash")
+    check(r.locator("#view-sprint").is_visible() and not r.locator("#view-overview").is_visible(), "sprint page shown")
+    check(r.locator('.view-tab[data-route="sprint"]').get_attribute("aria-current") == "page", "sprint tab current")
+    check(r.locator('.view-tab[data-route="overview"]').get_attribute("aria-current") is None, "previous tab cleared")
+    check(r.title() == "Sprint — StudySprint", "sprint title")
+    check(text(r.locator("#routeAnnouncer")) == "Sprint page", "route announcer")
+
+    # timer keeps running while moving between pages, with a nav indicator
+    r.locator('#timerMount [data-action="timer-toggle"]').click()
+    r.wait_for_timeout(350)
+    check("is-running" in r.locator("#timerMount .timer-card").get_attribute("class"), "timer running on sprint")
+    check(not r.locator("#sprintNavDot").evaluate("el => el.hidden"), "timer dot visible while running")
+    disp1 = text(r.locator("#timerDisplay"))
+    r.locator('.view-tab[data-route="overview"]').click()
+    r.wait_for_timeout(1200)
+    check(r.evaluate("location.hash") == "#/overview" and r.locator("#view-overview").is_visible(), "switched back to overview")
+    check(r.evaluate("window.scrollY") == 0, "scroll reset on page change")
+    check(not r.locator("#sprintNavDot").evaluate("el => el.hidden"), "timer dot persists on overview")
+    check("focus timer running" in text(r.locator("#sprintNavStatus")), "nav timer status")
+    r.locator('.view-tab[data-route="sprint"]').click()
+    r.wait_for_timeout(250)
+    check("is-running" in r.locator("#timerMount .timer-card").get_attribute("class"), "timer still running after page change")
+    check(text(r.locator("#timerDisplay")) != disp1, "timer kept ticking across page change")
+    r.locator('#timerMount [data-action="timer-reset"]').click()
+    check(r.locator("#sprintNavDot").evaluate("el => el.hidden"), "timer dot hidden after reset")
+
+    # starting the timer from Today's Focus on Overview opens Sprint and moves focus
+    r.locator('.view-tab[data-route="overview"]').click()
+    r.wait_for_timeout(150)
+    r.locator('#focusMount [data-action="start-timer"]').click()
+    r.wait_for_timeout(450)
+    check(r.evaluate("location.hash") == "#/sprint" and r.locator("#view-sprint").is_visible(), "focus start navigates to sprint")
+    check("is-running" in r.locator("#timerMount .timer-card").get_attribute("class"), "timer started from focus")
+    check(r.evaluate("document.activeElement && document.activeElement.getAttribute('data-action') === 'timer-toggle'"), "focus moves to timer control")
+    r.locator('#timerMount [data-action="timer-reset"]').click()
+
+    # log page + browser back/forward
+    r.locator('.view-tab[data-route="log"]').click()
+    r.wait_for_timeout(200)
+    check(r.evaluate("location.hash") == "#/log" and r.locator("#view-log").is_visible(), "log page shown")
+    check(r.locator("#historyContent tbody tr").count() == 11, "log rows on log page")
+    check(r.title() == "Study log — StudySprint", "log title")
+    check(text(r.locator("#routeAnnouncer")) == "Study log page", "log announcer")
+    r.go_back()
+    r.wait_for_timeout(200)
+    check(r.evaluate("location.hash") == "#/sprint" and r.locator("#view-sprint").is_visible(), "back returns to sprint")
+    r.go_back()
+    r.wait_for_timeout(200)
+    check(r.evaluate("location.hash") == "#/overview" and r.locator("#view-overview").is_visible(), "back returns to overview")
+    r.go_forward()
+    r.wait_for_timeout(200)
+    check(r.evaluate("location.hash") == "#/sprint" and r.locator("#view-sprint").is_visible(), "forward returns to sprint")
+    r.go_forward()
+    r.wait_for_timeout(200)
+    check(r.evaluate("location.hash") == "#/log" and r.locator("#view-log").is_visible(), "forward returns to log")
+
+    # skip link keeps the current page and moves focus to main
+    r.locator(".skip-link").focus()
+    r.locator(".skip-link").click()
+    r.wait_for_timeout(150)
+    check(r.evaluate("location.hash") == "#/log" and r.locator("#view-log").is_visible(), "skip link keeps route")
+    check(r.evaluate("document.activeElement && document.activeElement.id === 'mainContent'"), "skip link focuses main")
+
+    # brand returns to Overview from another page and scrolls to top
+    r.evaluate("window.scrollTo(0, 500)")
+    r.locator(".brand").click()
+    r.wait_for_timeout(200)
+    check(r.evaluate("location.hash") == "#/overview" and r.locator("#view-overview").is_visible(), "brand returns to overview")
+    check(r.evaluate("window.scrollY") == 0, "brand scrolls to top")
+
+    # deep-link reload keeps the requested page
+    r.goto(URL + "#/log", wait_until="networkidle")
+    r.reload(wait_until="networkidle")
+    r.wait_for_timeout(300)
+    check(r.evaluate("location.hash") == "#/log" and r.locator("#view-log").is_visible(), "deep link reload shows log")
+    check(not r.locator("#view-overview").is_visible() and not r.locator("#view-sprint").is_visible(), "deep link hides other pages")
+    check(r.locator('.view-tab[data-route="log"]').get_attribute("aria-current") == "page", "deep link tab current")
+    check(r.title() == "Study log — StudySprint", "deep link title")
+
+    # unknown hash falls back to Overview and is canonicalised
+    r.goto(URL + "#/unknown", wait_until="networkidle")
+    r.wait_for_timeout(250)
+    check(r.locator("#view-overview").is_visible(), "unknown hash falls back to overview")
+    check(r.evaluate("location.hash") == "#/overview", "unknown hash canonicalised")
+    check(not r_errors, f"routing console errors: {r_errors}")
+    rctx.close()
+
+    # mobile: tabs fit at 320px and deep links work
+    mctx = browser.new_context(viewport={"width": 320, "height": 690})
+    m = mctx.new_page()
+    m.goto(URL + "#/sprint", wait_until="networkidle")
+    m.wait_for_timeout(300)
+    check(m.locator("#view-sprint").is_visible() and not m.locator("#view-overview").is_visible(), "mobile deep link shows sprint")
+    check(m.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "mobile 320 no overflow with page tabs")
+    tabs = m.locator(".view-tab").evaluate_all(
+        "els => els.map(el => { const r = el.getBoundingClientRect(); return { w: r.width, h: r.height, clipped: el.scrollWidth > el.clientWidth, right: r.right }; })"
+    )
+    check(all(not t["clipped"] and t["h"] >= 44 and t["w"] >= 88 and t["right"] <= 320 for t in tabs), f"mobile tabs fit: {tabs}")
+    m.locator('.view-tab[data-route="log"]').click()
+    m.wait_for_timeout(200)
+    check(m.evaluate("location.hash") == "#/log" and m.locator("#view-log").is_visible(), "mobile tab switches to log")
+    check(m.locator("#historyContent tbody tr").count() == 11, "mobile log rows")
+    mctx.close()
+    print("   PASS")
+
     # ---------------------------------------------------------------- storage blocked contexts
-    print("14. Storage-blocked fallback (incognito-like failures)")
+    print("15. Storage-blocked fallback (incognito-like failures)")
     blocked_ctx = browser.new_context(viewport={"width": 390, "height": 844})
     blocked_ctx.add_init_script("""
       Object.defineProperty(window, 'localStorage', {

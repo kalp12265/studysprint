@@ -135,6 +135,134 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Client-side pages (hash routes, no reloads)                          */
+  /* ------------------------------------------------------------------ */
+
+  var ROUTES = {
+    overview: { label: 'Overview', title: 'StudySprint — Smart Study Planner' },
+    sprint: { label: 'Sprint', title: 'Sprint — StudySprint' },
+    log: { label: 'Study log', title: 'Study log — StudySprint' }
+  };
+  var currentRoute = null;
+
+  function routeFromHash(hash) {
+    var raw = String(hash == null ? window.location.hash : hash)
+      .replace(/^#\/?/, '')
+      .replace(/\/+$/, '')
+      .toLowerCase();
+    if (!raw || raw === 'overview' || raw === 'dashboard' || raw === 'home' || raw === 'top') return 'overview';
+    if (raw === 'sprint' || raw === 'focus' || raw === 'timer') return 'sprint';
+    if (raw === 'log' || raw === 'history' || raw === 'historycard' || raw === 'study-log') return 'log';
+    return 'overview';
+  }
+
+  function scrollPageTop() {
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    } catch (error) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function applyRoute(route, options) {
+    var opts = options || {};
+    var next = ROUTES[route] ? route : 'overview';
+    var changed = next !== currentRoute;
+    currentRoute = next;
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (view) {
+      view.hidden = view.getAttribute('data-view') !== next;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.view-tab[data-route]'), function (tab) {
+      if (tab.getAttribute('data-route') === next) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+    document.title = ROUTES[next].title;
+
+    if (changed && !opts.initial) {
+      var announcer = byId('routeAnnouncer');
+      if (announcer) announcer.textContent = ROUTES[next].label + ' page';
+      if (opts.scroll !== false) scrollPageTop();
+    }
+    return changed;
+  }
+
+  function navigateTo(route, options) {
+    var opts = options || {};
+    var next = ROUTES[route] ? route : 'overview';
+    if (next === currentRoute) {
+      if (opts.scroll !== false) scrollPageTop();
+      return false;
+    }
+    var hash = '#/' + next;
+    if (opts.updateHash !== false) {
+      try {
+        window.history.pushState(null, '', hash);
+      } catch (error) {
+        window.location.hash = hash;
+      }
+    }
+    applyRoute(next, { scroll: opts.scroll });
+    return true;
+  }
+
+  function handleLocationRoute() {
+    var next = routeFromHash();
+    var canonical = '#/' + next;
+    if (window.location.hash !== canonical) {
+      try {
+        window.history.replaceState(null, '', canonical);
+      } catch (error) {
+        /* Keep the route usable even if the URL cannot be rewritten. */
+      }
+    }
+    if (next === currentRoute) return;
+    applyRoute(next, { scroll: true });
+  }
+
+  function bindRouteLinks() {
+    Array.prototype.forEach.call(document.querySelectorAll('a[data-route]'), function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        var route = link.getAttribute('data-route');
+        if (!ROUTES[route]) return;
+        event.preventDefault();
+        navigateTo(route, { scroll: true });
+      });
+    });
+
+    var skip = document.querySelector('.skip-link');
+    if (skip) {
+      skip.addEventListener('click', function (event) {
+        var main = byId('mainContent');
+        if (!main) return;
+        event.preventDefault();
+        main.focus({ preventScroll: true });
+        if (typeof main.scrollIntoView === 'function') {
+          main.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        }
+      });
+    }
+  }
+
+  function initRouting() {
+    bindRouteLinks();
+    window.addEventListener('hashchange', handleLocationRoute);
+    window.addEventListener('popstate', handleLocationRoute);
+
+    var initial = routeFromHash();
+    applyRoute(initial, { initial: true, scroll: false });
+    var canonical = '#/' + initial;
+    if (window.location.hash !== canonical) {
+      try {
+        window.history.replaceState(null, '', canonical);
+      } catch (error) {
+        /* Hash routing still works even if replaceState is unavailable. */
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* App state                                                           */
   /* ------------------------------------------------------------------ */
 
@@ -1517,6 +1645,27 @@
     timer.remainingMs = 25 * 60000;
   }
 
+  function updateTimerNavState() {
+    var dot = byId('sprintNavDot');
+    var status = byId('sprintNavStatus');
+    if (!dot) return;
+    var running = timer.status === 'running';
+    var paused = timer.status === 'paused';
+    var finished = timer.status === 'finished';
+    dot.hidden = !(running || paused || finished);
+    dot.classList.toggle('is-paused', paused);
+    dot.classList.toggle('is-finished', finished);
+    if (status) {
+      status.textContent = running
+        ? ' — focus timer running'
+        : paused
+          ? ' — focus timer paused'
+          : finished
+            ? ' — focus timer complete'
+            : '';
+    }
+  }
+
   function renderTimer() {
     var mount = byId('timerMount');
     if (!mount) return;
@@ -1540,6 +1689,7 @@
           '</div>' +
         '</article>';
       mount.innerHTML = html;
+      updateTimerNavState();
       return;
     }
 
@@ -1577,6 +1727,7 @@
         '</div>' +
       '</article>';
     mount.innerHTML = html;
+    updateTimerNavState();
   }
 
   function updateTimerDom() {
@@ -1600,7 +1751,12 @@
     renderTimer();
     initAudio();
     playTimerChime();
-    showToast('Focus session complete — log your ' + timer.selectedMinutes + ' min of ' + timer.subject + ' below.', { duration: 6500 });
+    showToast(
+      currentRoute === 'sprint'
+        ? 'Focus session complete — log your ' + timer.selectedMinutes + ' min of ' + timer.subject + ' below.'
+        : 'Focus session complete — open Sprint to log your ' + timer.selectedMinutes + ' min of ' + timer.subject + '.',
+      { duration: 6500 }
+    );
   }
 
   function syncTimer() {
@@ -1618,9 +1774,14 @@
   }
 
   function scrollToTimerCard() {
+    var switched = navigateTo('sprint', { scroll: false });
     var card = document.querySelector('#timerMount .timer-card');
     if (card && typeof card.scrollIntoView === 'function') {
       card.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+    }
+    if (switched) {
+      var target = document.querySelector('#timerMount [data-action="timer-toggle"]') || document.querySelector('#timerMount [data-action="timer-log"]');
+      if (target) target.focus({ preventScroll: true });
     }
   }
 
@@ -2031,6 +2192,7 @@
     updateFullscreenButton();
     syncFilterInputs();
     renderAll();
+    initRouting();
   }
 
   if (document.readyState === 'loading') {

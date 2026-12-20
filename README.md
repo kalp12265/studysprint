@@ -2,7 +2,7 @@
 
 **Log what you studied. See where your time went. Close the week stronger.**
 
-StudySprint is a no-login, local-first study planner built for the **IAIB 2026 hackathon**. You log a study session (date, subject, minutes, confidence 1–5), and StudySprint turns the last seven days into a clear picture: goal progress, time per subject, smart alerts, the subject that needs you most today, a focus timer, and a filterable history that you can edit in place.
+StudySprint is a no-login, local-first study planner built for the **IAIB 2026 hackathon**. You log a study session (date, subject, minutes, confidence 1–5), and StudySprint turns the last seven days into a clear picture: goal progress, time per subject, smart alerts, the subject that needs you most today, a focus timer, and a filterable history that you can edit in place. It is organised into three routed pages — **Overview**, **Sprint** and **Study log** — so each part of the planner gets a short, focused screen without losing your timer or data.
 
 Everything is plain HTML, CSS and JavaScript. **No account, no backend, no cookies, no analytics, no CDN, no runtime dependencies.** Your data stays in your browser's `localStorage` and can be exported as a JSON backup at any time.
 
@@ -29,7 +29,7 @@ Everything is plain HTML, CSS and JavaScript. **No account, no backend, no cooki
 - **Zero-friction and privacy-first.** Open the link or the file — the planner is ready. No sign-up wall, no email, no server holding your study history.
 - **Alerts that behave like a coach, not a notification spammer.** Every alert is derived from the log and disappears or changes the moment the underlying fact changes. Log Science today and the Science alert becomes a positive “Science is fresh” message instead of silently vanishing.
 - **Honest about intelligence.** “Today’s Focus” is labelled **Rule-based coach** everywhere in the UI. It explains its arithmetic (remaining gap ÷ 7, weakest subject, confidence, days since last studied). There is no fake AI in the product.
-- **Warm editorial design, not a spreadsheet.** Bricolage Grotesque headlines, DM Sans body text, a paper-toned canvas, coral/teal/sun accents, a compact **fullscreen toggle** at the top-right of the header, just after *Log session*, and a layout engineered mobile-first for a 320px phone through to a 1440px laptop.
+- **Warm editorial design, not a spreadsheet.** Bricolage Grotesque headlines, DM Sans body text, a paper-toned canvas, coral/teal/sun accents, page tabs for **Overview**, **Sprint** and **Study log**, a compact **fullscreen toggle** at the top-right of the header, just after *Log session*, and a layout engineered mobile-first for a 320px phone through to a 1440px laptop.
 - **Thoughtful edge cases.** Whole-minute validation, a 24-hour daily cap across sessions, storage-blocked and corrupt-data recovery, Undo after delete, unsaved-state pill, day-rollover handling at midnight, `prefers-reduced-motion` support, and escaped user content.
 
 ---
@@ -74,6 +74,7 @@ Requires Node.js 18+ (developed and verified on Node 24.22.3).
 - **Local master in this repo:** [`docs/demo/studysprint-demo.mp4`](docs/demo/studysprint-demo.mp4) — 2:37.70, 1280×720, 30 fps, H.264 High + AAC-LC stereo, 28.2 MB, −16.1 LUFS.
 - **Voice-over script, chapter timestamps, storyboard, honesty notes and production/tool disclosure:** [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 - Narrated with a synthetic voice (edge-tts `en-IN-NeerjaNeural`) and the app's own timer chime; no music. All sample data shown is fictional. The only fast-forwarded interaction is the focus timer at 1:40, labelled **“Timer fast-forwarded for this demo”** on screen; every other click, scroll, save, edit, delete, undo, filter, export and clear is the real app responding in real time.
+- The video was recorded before the three-page **Overview / Sprint / Study log** tab bar and the top-right fullscreen toggle were added. Every feature, wording and flow it demonstrates is still present in the live app — those later additions only split the existing cards across routed pages and refine the header.
 
 | Time | Chapter |
 |---|---|
@@ -90,6 +91,7 @@ Requires Node.js 18+ (developed and verified on Node 24.22.3).
 
 ## Feature tour
 
+- **Three pages, no reload friction:** the header tab bar switches between **Overview** (`#/overview`: weekly goal, smart alerts, Today’s Focus, time by subject), **Sprint** (`#/sprint`: study rhythm and exam countdown, focus timer, Revision Radar) and **Study log** (`#/log`: filters and the editable session history). Each page has its own URL, document title and heading; browser back/forward, refresh and deep links all restore the right page. The active tab is marked with `aria-current="page"`, page changes are announced to screen readers, and changing pages scrolls to the top. The focus timer and all data live in one document, so a running timer keeps counting while you browse Overview or the Study log — its tab shows a small live dot, and choosing *Start focus timer* from Today’s Focus jumps straight to the Sprint page and moves focus to the timer control. Unknown hashes fall back to Overview, and older anchors such as `#historyCard` are redirected to their page.
 - **Fullscreen toggle:** a borderless icon button at the top-right of the header, just after *Log session*, uses slanted diagonal arrows to enter native fullscreen (Fullscreen API) and switches them inward to exit it again. Its icon, tooltip, `aria-label` and `aria-pressed` state stay in sync with the browser, including when fullscreen is exited with Esc; unsupported or blocked requests show an explanatory toast instead of failing silently.
 
 ### 1. Log a study session
@@ -109,19 +111,24 @@ Requires Node.js 18+ (developed and verified on Node 24.22.3).
   <img src="docs/screenshots/desktop-data-dialog.png" width="560" alt="Private by design data dialog">
 </p>
 
-### 2. Smart dashboard (all seven cards, responsive)
+### 2. Smart dashboard — three pages, seven cards
 
-| Card | What it shows | How it is computed |
-|---|---|---|
-| **Weekly goal** | Total hours in the rolling 7 days, editable goal, % ring, progress bar, remaining time | Window = today + previous 6 calendar days. Progress stays ≤ 99% until the target is actually met, then jumps to 100%. Goal accepts 0.5–168 hours. |
-| **Smart alerts** | Science alert, weekly shortfall alert, weakest-subject confidence alert | All three are derived live from the current log (rules below). |
-| **Today’s Focus** | One concrete action for today with a suggested number of minutes and reasons | Rule-based coach: target is the weakest subject; minutes = remaining weekly gap ÷ 7, rounded up to 5, min 15, max 180. |
-| **Where time went** | Horizontal bar chart of minutes per subject in the last 7 days | Shares of the rolling 7-day total, deterministic subject colours (Science teal, Maths coral, English amber, Computer Science blue, etc.). |
-| **Consistency** | 7-day strip, streak, next-exam countdown | 7-day strip uses daily totals; streak counts consecutive study days ending today (or yesterday if today is not logged yet); exam countdown is editable. |
-| **Focus timer** | 25 / 45 / 60-minute timer with subject picker, pause/resume, reset, completion chime | Timestamp-based, so it stays accurate while the tab is in the background. Completion does **not** log automatically — you choose a confidence rating and click **Log completed session**. |
-| **Revision Radar** | Up to four subjects to revisit | Flags subjects with no session in 3+ days, not logged yet, or average confidence below 2.5, ranked by a quiet + confidence score. |
+| Page | Card | What it shows | How it is computed |
+|---|---|---|---|
+| **Overview** | **Weekly goal** | Total hours in the rolling 7 days, editable goal, % ring, progress bar, remaining time | Window = today + previous 6 calendar days. Progress stays ≤ 99% until the target is actually met, then jumps to 100%. Goal accepts 0.5–168 hours. |
+| **Overview** | **Smart alerts** | Science alert, weekly shortfall alert, weakest-subject confidence alert | All three are derived live from the current log (rules below). |
+| **Overview** | **Today’s Focus** | One concrete action for today with a suggested number of minutes and reasons | Rule-based coach: target is the weakest subject; minutes = remaining weekly gap ÷ 7, rounded up to 5, min 15, max 180. |
+| **Overview** | **Where time went** | Horizontal bar chart of minutes per subject in the last 7 days | Shares of the rolling 7-day total, deterministic subject colours (Science teal, Maths coral, English amber, Computer Science blue, etc.). |
+| **Sprint** | **Consistency** | 7-day strip, streak, next-exam countdown | 7-day strip uses daily totals; streak counts consecutive study days ending today (or yesterday if today is not logged yet); exam countdown is editable. |
+| **Sprint** | **Focus timer** | 25 / 45 / 60-minute timer with subject picker, pause/resume, reset, completion chime | Timestamp-based, so it stays accurate while the tab is in the background and keeps running when you switch pages. Completion does **not** log automatically — you choose a confidence rating and click **Log completed session**. |
+| **Sprint** | **Revision Radar** | Up to four subjects to revisit | Flags subjects with no session in 3+ days, not logged yet, or average confidence below 2.5, ranked by a quiet + confidence score. |
 
 ![Desktop dashboard, full page](docs/screenshots/desktop-dashboard-full.png)
+
+<p>
+  <img src="docs/screenshots/desktop-sprint.png" width="560" alt="Sprint page with consistency, focus timer and Revision Radar">
+  <img src="docs/screenshots/desktop-study-log.png" width="560" alt="Study log page with searchable session history">
+</p>
 
 ### 3. Smart alerts — exact behaviour
 
@@ -286,7 +293,7 @@ Editing a session excludes that session's old minutes from the daily cap before 
 
 ## Privacy and technical architecture
 
-- **Static single-page app:** `index.html` + `styles.css` + three classic scripts. Works from GitHub Pages, any static host, or `file://`.
+- **Static routed multi-page app:** `index.html` + `styles.css` + three classic scripts. One document hosts three hash-routed pages (`#/overview`, `#/sprint`, `#/log`) with per-page titles, deep links, back/forward support, and canonical redirects for unknown or legacy hashes. Works from GitHub Pages, any static host, or `file://` (no server rewrites needed).
 - **No network at runtime:** no API calls, no fonts from a CDN, no analytics, no cookies, no server, no login. Fonts are bundled locally in `assets/fonts` with their SIL Open Font License files.
 - **Persistence:** one `localStorage` key, `studysprint.v1`, holding `{ version, sessions, settings: { weeklyGoalHours, exam }, meta: { isDemo, seededOn } }`.
 - **Storage failure handling:**
@@ -295,7 +302,7 @@ Editing a session excludes that session's old minutes from the daily cap before 
   - If stored JSON is corrupt or has an unsupported shape: the app loads sample data with a warning notice instead of crashing. Loaded sessions are sanitised field by field; duplicate/missing IDs get fresh IDs.
 - **Day rollover:** checked every 30 seconds, on `focus`, `visibilitychange`, and before mutations, so stats and the “Last 7 days” filter track the calendar.
 - **Security:** all user-entered strings (subject, exam name, filter text) are HTML-escaped before rendering; no `eval`, no inline event handlers, no dynamic script. Automated checks confirm an `<img onerror>` payload in a subject never executes.
-- **Accessibility:** semantic landmarks and headings, skip link, labelled inputs, `aria-pressed` chips, `aria-invalid` + inline errors, native `<dialog>` for focus containment and Escape-to-close, live-region toasts, visible focus rings, `prefers-reduced-motion` disables confetti and transitions, and body scroll locking while dialogs are open.
+- **Accessibility:** semantic landmarks and headings, skip link, page-tab `aria-current="page"`, route-change live announcements, labelled inputs, `aria-pressed` chips, `aria-invalid` + inline errors, native `<dialog>` for focus containment and Escape-to-close, live-region toasts, visible focus rings, `prefers-reduced-motion` disables confetti and transitions, and body scroll locking while dialogs are open.
 - **Responsive:** verified from **320px** to **1440px** with no horizontal overflow. Mobile gets a fixed **Log session** button, stacked session cards, a bottom-sheet form, and two-column card grid on tablets.
 
 ### Project structure
@@ -307,14 +314,14 @@ Editing a session excludes that session's old minutes from the daily cap before 
 ├── js/
 │   ├── logic.js                # pure UMD logic engine (dates, validation, stats, alerts, focus, radar, filtering)
 │   ├── store.js                # localStorage load/save, sanitising, sample/empty state, export payload
-│   └── app.js                  # UI controller: rendering, events, dialogs, timer, toast, confetti, boot
+│   └── app.js                  # UI controller: routing, rendering, events, dialogs, timer, toast, confetti, boot
 ├── assets/
 │   ├── favicon.svg
 │   └── fonts/                  # Bricolage Grotesque + DM Sans woff2 subsets + OFL licences
 ├── tests/
 │   ├── logic.test.js           # 34 unit tests
 │   ├── store.test.js           # 10 unit tests
-│   └── e2e_browser.py          # 14-scenario Playwright end-to-end suite (local or live URL)
+│   └── e2e_browser.py          # 15-scenario Playwright end-to-end suite (local or live URL)
 ├── scripts/
 │   └── capture_screenshots.py  # reproducible Playwright screenshot script
 ├── docs/
@@ -353,9 +360,9 @@ npm test
 
 `tests/store.test.js` (10 tests) covers sample state (11 sessions, 3h in window, Science day −3, exam today + 12, all dates relative to today), empty state, loading first run vs saved state, normalising dirty/corrupt payloads (invalid sessions dropped, unknown goal defaulted, IDs deduplicated), blocked storage fallbacks, `saveState` success/failure, and export payload shape.
 
-### Browser E2E — 14 scenarios passing locally and on the live URL
+### Browser E2E — 15 scenarios passing locally and on the live URL
 
-`tests/e2e_browser.py` is the committed end-to-end suite (Python + Playwright driving Chrome). It passed **14/14 scenarios** against the live GitHub Pages app on 20 Dec 2026, as well as against the local server, with no console or page errors:
+`tests/e2e_browser.py` is the committed end-to-end suite (Python + Playwright driving Chrome). It passed **15/15 scenarios** against the live GitHub Pages app on 20 Dec 2026, as well as against the local server, with no console or page errors:
 
 ```powershell
 pip install playwright        # one-time dev dependency; uses your installed Google Chrome
@@ -381,7 +388,8 @@ The suite uses a fresh, empty browser context per scenario (no stored data, no c
 11. Export: triggers download `studysprint-backup-YYYY-MM-DD.json` with correct metadata and 14 sessions, updates dialog status.
 12. Load sample restores 11 rows, sample pill, both required alerts, 30% goal, exam, and resets filters. Clear everything produces all empty states (0 sessions, 0%, “You’re 10 hours short…”, empty chart/focus/radar/exam, 0 streak). First log from empty history gives 10% progress, 1h total chart, and a one-subject radar.
 13. Fullscreen toggle: top-right button follows *Log session*, aligned beside it; initial "Enter fullscreen" label; click enters native fullscreen, swaps to the inward slanted arrows, label and `aria-pressed`; clicking again exits and restores the initial state.
-14. Storage-blocked contexts: `localStorage` getter throws (in-memory mode, add works for the tab, toast says “this tab only”, reload loses it); `setItem` throws (sample shown, “Not saved”); corrupt stored JSON recovers with sample data and a warning notice.
+14. Page routing: default `#/overview` canonical hash; tabs switch pages with per-page titles, `aria-current="page"` and a polite announcer; a running focus timer keeps ticking across **Overview** ↔ **Sprint** with a live nav dot, and resets cleanly; *Start focus timer* on Today’s Focus jumps to **Sprint** and moves focus to the timer control; browser back/forward restore pages; skip link keeps the route and focuses `main`; brand returns to Overview at the top; deep-link refresh on `#/log` restores the Study log page; unknown hashes fall back to Overview and canonicalise; 320px mobile tabs fit with 44px targets and no overflow.
+15. Storage-blocked contexts: `localStorage` getter throws (in-memory mode, add works for the tab, toast says “this tab only”, reload loses it); `setItem` throws (sample shown, “Not saved”); corrupt stored JSON recovers with sample data and a warning notice.
 
 Layout checks at **320, 360, 390, 768, 1024, and 1440px** confirmed `scrollWidth === innerWidth` (no horizontal overflow) and the mobile add dialog stays inside the viewport with internal scrolling. The **live GitHub Pages URL** is verified in a fresh incognito-style browser context on a 390px phone viewport and on desktop.
 
@@ -394,7 +402,7 @@ npm start
 python scripts/capture_screenshots.py   # requires: pip install playwright
 ```
 
-The 12 images in `docs/screenshots/` were produced this way on 20 Dec 2026.
+The 16 images in `docs/screenshots/` were produced this way on 20 Dec 2026.
 
 ---
 
@@ -408,7 +416,7 @@ The brief asks for full disclosure of every tool, library, and AI help used. Her
 | **OpenCode browse** | Used in the owner's own signed-in Chrome (after the owner connected it) to create the public GitHub repository, enable GitHub Pages, upload the demo video to the owner's **Google Drive** and set its link sharing to *Anyone with the link → Viewer*. The same video was also uploaded to YouTube as an unlisted backup. Not part of the app; no credentials are stored in the repository. |
 | **GitHub CLI (`gh`)** | Enabled the GitHub Pages workflow build type and checked workflow runs/results. Not part of the app. |
 | **Vanilla HTML5, CSS3, JavaScript (ES2017+)** | The entire runtime. No frameworks, no build tools, no bundler. |
-| **Web platform APIs** | `localStorage`, `<dialog>`, Web Audio API (optional timer chime), Blob/URL (JSON export download), `Intl`/`toLocaleString` only via built-in methods, CSS custom properties, `prefers-reduced-motion`. |
+| **Web platform APIs** | `localStorage`, `<dialog>`, History API (`pushState`/`replaceState`) for hash-routed pages, Web Audio API (optional timer chime), Blob/URL (JSON export download), `Intl`/`toLocaleString` only via built-in methods, CSS custom properties, `prefers-reduced-motion`. |
 | **Bricolage Grotesque** and **DM Sans** | Bundled locally as woff2 subsets. Both are licensed under the **SIL Open Font License 1.1**; license texts are in `assets/fonts/BricolageGrotesque-OFL.txt` and `assets/fonts/DMSans-OFL.txt`. |
 | **Node.js 24** built-in test runner (`node --test`) | Runs the 44 unit tests. Node.js is a dev tool only; not required to use the app. |
 | **Python 3.12 + Playwright + Google Chrome** | Dev/QA tools only; not required to use the app. Used for: the committed end-to-end suite (`tests/e2e_browser.py`, local and live), responsive overflow checks, `scripts/capture_screenshots.py`, and screen-recording the real app in headless/headed Chrome for the demo video. |

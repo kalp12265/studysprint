@@ -15,12 +15,12 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#dashboard">Skip to dashboard</a>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
 
   <header class="site-header">
     <div class="header-inner">
       <div class="header-start">
-        <a class="brand" href="#top" aria-label="StudySprint home">
+        <a class="brand" href="#/overview" data-route="overview" aria-label="StudySprint home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
               <rect width="36" height="36" rx="11" fill="#132b25"/>
@@ -56,82 +56,123 @@
         </button>
       </div>
     </div>
+
+    <nav class="view-nav" aria-label="StudySprint pages">
+      <div class="view-nav-inner">
+        <div class="view-tabs">
+          <a class="view-tab" href="#/overview" data-route="overview" aria-current="page">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+            <span>Overview</span>
+          </a>
+          <a class="view-tab" href="#/sprint" data-route="sprint">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.6M9.5 2.5h5M12 2.5V6M18.3 6.2l1.8-1.8"/></svg>
+            <span>Sprint</span>
+            <span class="view-tab-dot" id="sprintNavDot" aria-hidden="true" hidden></span>
+            <span class="sr-only" id="sprintNavStatus"></span>
+          </a>
+          <a class="view-tab" href="#/log" data-route="log">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg>
+            <span>Study log</span>
+          </a>
+        </div>
+      </div>
+    </nav>
   </header>
 
-  <main id="top" class="page-shell">
-    <section class="hero" aria-labelledby="heroTitle">
-      <div class="hero-copy">
-        <p class="eyebrow hero-date" id="heroDate"></p>
-        <h1 id="heroTitle">Know where your <span class="hl">study time<svg class="hl-swoosh" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10.5C42 3.5 112 2.5 197 7.5" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></span> went.</h1>
-        <p class="hero-sub">Log what you studied. StudySprint turns your last 7 days into a clear picture — what’s working, what’s slipping, and the one thing to focus on next.</p>
-      </div>
-      <div class="hero-steps" aria-hidden="true">
-        <span><b>01</b> Log it</span>
-        <span><b>02</b> Spot the gap</span>
-        <span><b>03</b> Sprint on it</span>
+  <main id="mainContent" class="page-shell" tabindex="-1">
+    <div id="storageNotice" class="storage-notice" role="alert" hidden></div>
+    <div id="routeAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Page: Overview -->
+    <section class="view" id="view-overview" data-view="overview" aria-labelledby="heroTitle" hidden>
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow hero-date" id="heroDate"></p>
+          <h1 id="heroTitle">Know where your <span class="hl">study time<svg class="hl-swoosh" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10.5C42 3.5 112 2.5 197 7.5" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></span> went.</h1>
+          <p class="hero-sub">Log what you studied. StudySprint turns your last 7 days into a clear picture — what’s working, what’s slipping, and the one thing to focus on next.</p>
+        </div>
+        <div class="hero-steps" aria-hidden="true">
+          <span><b>01</b> Log it</span>
+          <span><b>02</b> Spot the gap</span>
+          <span><b>03</b> Sprint on it</span>
+        </div>
+      </section>
+
+      <div class="dashboard-grid" id="dashboard">
+        <div class="grid-cell grid-goal" id="goalMount"></div>
+        <div class="grid-cell grid-alerts" id="alertsMount"></div>
+        <div class="grid-cell grid-focus" id="focusMount"></div>
+        <div class="grid-cell grid-chart" id="chartMount"></div>
       </div>
     </section>
 
-    <div id="storageNotice" class="storage-notice" role="alert" hidden></div>
+    <!-- Page: Sprint (focus timer, routine, exam countdown, revision radar) -->
+    <section class="view" id="view-sprint" data-view="sprint" aria-labelledby="sprintTitle" hidden>
+      <header class="view-head">
+        <p class="eyebrow">Focus &amp; review</p>
+        <h1 id="sprintTitle">Protect your next sprint.</h1>
+        <p class="view-sub">Start a timed focus block, keep your streak and exam countdown in view, then check which subjects are due for a spaced review.</p>
+      </header>
 
-    <div class="dashboard-grid" id="dashboard">
-      <div class="grid-cell grid-goal" id="goalMount"></div>
-      <div class="grid-cell grid-alerts" id="alertsMount"></div>
-      <div class="grid-cell grid-focus" id="focusMount"></div>
-      <div class="grid-cell grid-chart" id="chartMount"></div>
-      <div class="grid-cell grid-rhythm" id="rhythmMount"></div>
-      <div class="grid-cell grid-timer" id="timerMount"></div>
-      <div class="grid-cell grid-radar" id="radarMount"></div>
-    </div>
+      <div class="dashboard-grid" id="sprintGrid">
+        <div class="grid-cell grid-rhythm" id="rhythmMount"></div>
+        <div class="grid-cell grid-timer" id="timerMount"></div>
+        <div class="grid-cell grid-radar" id="radarMount"></div>
+      </div>
+    </section>
 
-    <section class="card history-card" id="historyCard" aria-labelledby="historyTitle">
-      <div class="history-head">
+    <!-- Page: Study log -->
+    <section class="view" id="view-log" data-view="log" aria-labelledby="historyTitle" hidden>
+      <header class="view-head view-head-split">
         <div>
           <p class="eyebrow">Saved history</p>
-          <div class="history-title-row">
-            <h2 id="historyTitle" tabindex="-1">Study log</h2>
+          <div class="view-title-row">
+            <h1 id="historyTitle" tabindex="-1">Study log</h1>
             <span class="count-badge" id="historyCount">0 sessions</span>
           </div>
+          <p class="view-sub">Search, filter, edit or remove every session saved on this device.</p>
         </div>
         <button class="btn btn-ghost history-add" type="button" data-action="add">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           Add session
         </button>
-      </div>
+      </header>
 
-      <div class="filter-panel" role="search" aria-label="Filter study sessions">
-        <div class="filter-grid">
-          <div class="filter-field filter-search">
-            <label for="filterSearch">Search subject</label>
-            <div class="input-with-icon">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-              <input id="filterSearch" type="search" placeholder="e.g. Science" autocomplete="off" spellcheck="false">
+      <section class="card history-card" id="historyCard" aria-labelledby="historyTitle">
+        <div class="filter-panel" role="search" aria-label="Filter study sessions">
+          <div class="filter-grid">
+            <div class="filter-field filter-search">
+              <label for="filterSearch">Search subject</label>
+              <div class="input-with-icon">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input id="filterSearch" type="search" placeholder="e.g. Science" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+            <div class="filter-field">
+              <label for="filterSubject">Subject</label>
+              <select id="filterSubject">
+                <option value="all">All subjects</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="filterFrom">From</label>
+              <input id="filterFrom" type="date" aria-label="Filter from date">
+            </div>
+            <div class="filter-field">
+              <label for="filterTo">To</label>
+              <input id="filterTo" type="date" aria-label="Filter to date">
+            </div>
+            <div class="filter-actions">
+              <button type="button" class="btn btn-soft" id="last7Btn" aria-pressed="false" title="Show only the rolling last 7 days">Last 7 days</button>
+              <button type="button" class="link-btn" id="clearFiltersBtn">Clear</button>
             </div>
           </div>
-          <div class="filter-field">
-            <label for="filterSubject">Subject</label>
-            <select id="filterSubject">
-              <option value="all">All subjects</option>
-            </select>
-          </div>
-          <div class="filter-field">
-            <label for="filterFrom">From</label>
-            <input id="filterFrom" type="date" aria-label="Filter from date">
-          </div>
-          <div class="filter-field">
-            <label for="filterTo">To</label>
-            <input id="filterTo" type="date" aria-label="Filter to date">
-          </div>
-          <div class="filter-actions">
-            <button type="button" class="btn btn-soft" id="last7Btn" aria-pressed="false" title="Show only the rolling last 7 days">Last 7 days</button>
-            <button type="button" class="link-btn" id="clearFiltersBtn">Clear</button>
-          </div>
+          <p class="filter-notice" id="filterNotice" role="alert" hidden></p>
         </div>
-        <p class="filter-notice" id="filterNotice" role="alert" hidden></p>
-      </div>
 
-      <p class="filter-summary" id="filterSummary" aria-live="polite"></p>
-      <div id="historyContent"></div>
+        <p class="filter-summary" id="filterSummary" aria-live="polite"></p>
+        <div id="historyContent"></div>
+      </section>
     </section>
   </main>
 
